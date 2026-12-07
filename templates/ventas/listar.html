@@ -1,0 +1,232 @@
+
+{% extends "base.html" %}
+
+{% block title %}Mis ventas - CASERO{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Mis ventas</h2>
+            <p class="text-muted">
+                Resumen e historial de ventas de tu tienda.
+            </p>
+        </div>
+
+        <a href="{{ url_for('ventas.nueva_venta') }}"
+           class="btn btn-success">
+            + Nueva venta
+        </a>
+    </div>
+
+    <!-- Tarjetas de resumen -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Ventas del período</h6>
+                    <h3>{{ total_ventas }}</h3>
+                    <small class="text-muted">
+                        Según el filtro seleccionado
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Ingresos del período</h6>
+                    <h3 class="text-success">
+                        Bs {{ "%.2f"|format(ingresos_totales) }}
+                    </h3>
+                    <small class="text-muted">
+                        Total acumulado
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Ventas de hoy</h6>
+                    <h3>{{ ventas_hoy }}</h3>
+                    <small class="text-muted">
+                        Registros realizados hoy
+                    </small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Filtro por fechas -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h5 class="mb-3">Filtrar ventas por fecha</h5>
+
+            <form method="GET"
+                  action="{{ url_for('ventas.listar_ventas') }}">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-4">
+                        <label for="desde" class="form-label">
+                            Desde
+                        </label>
+
+                        <input type="date"
+                               class="form-control"
+                               id="desde"
+                               name="desde"
+                               value="{{ fecha_desde }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="hasta" class="form-label">
+                            Hasta
+                        </label>
+
+                        <input type="date"
+                               class="form-control"
+                               id="hasta"
+                               name="hasta"
+                               value="{{ fecha_hasta }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Filtrar
+                        </button>
+
+                        <a href="{{ url_for('ventas.listar_ventas') }}"
+                           class="btn btn-outline-secondary">
+                            Limpiar
+                        </a>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Historial -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <h5 class="mb-3">Historial de ventas</h5>
+
+            {% if ventas %}
+
+                <div class="table-responsive">
+
+                    <table class="table table-striped align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>N.º</th>
+                                <th>Fecha</th>
+                                <th>Cliente</th>
+                                <th>Productos</th>
+                                <th>Método de pago</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for venta in ventas %}
+
+                            <tr>
+
+                                <td>{{ venta.id }}</td>
+
+                                <td>
+                                    {{ venta.fecha_venta.strftime('%d/%m/%Y %H:%M') }}
+                                </td>
+
+                                <td>{{ venta.nombre_cliente }}</td>
+
+                                <td>
+                                    {% for detalle in venta.detalles %}
+                                        <div>
+                                            {{ detalle.cantidad }}
+                                            × Producto #{{ detalle.producto_id }}
+                                        </div>
+                                    {% endfor %}
+                                </td>
+
+                                <td>
+                                    {{ venta.metodo_pago|capitalize }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        Bs {{ "%.2f"|format(venta.total) }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <span class="badge text-bg-success">
+                                        {{ venta.estado|capitalize }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a href="{{ url_for(
+                                        'ventas.detalle_venta',
+                                        venta_id=venta.id
+                                    ) }}"
+                                       class="btn btn-sm btn-outline-success">
+                                        Ver detalle
+                                    </a>
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="text-center py-4">
+                    <h5>No se encontraron ventas</h5>
+
+                    <p class="text-muted">
+                        No hay ventas registradas para el período seleccionado.
+                    </p>
+
+                    <a href="{{ url_for('ventas.listar_ventas') }}"
+                       class="btn btn-outline-secondary">
+                        Mostrar todas las ventas
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Volver -->
+    <a href="{{ url_for('vendedores.panel') }}"
+       class="btn btn-outline-secondary mt-3">
+        Volver al panel
+    </a>
+
+</div>
+{% endblock %}

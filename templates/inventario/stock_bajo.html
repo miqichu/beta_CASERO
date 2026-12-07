@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Alertas de inventario - CASERO{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Alertas de inventario</h2>
+            <p class="text-muted">
+                Productos que necesitan reposición.
+            </p>
+        </div>
+
+        <a href="{{ url_for('inventario.listar_inventario') }}"
+           class="btn btn-outline-secondary">
+            Volver al inventario
+        </a>
+    </div>
+
+    <!-- PRODUCTOS AGOTADOS -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-danger text-white">
+            <strong>Productos agotados</strong>
+        </div>
+
+        <div class="card-body">
+
+            {% if productos_agotados %}
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Existencias</th>
+                                <th>Reservadas</th>
+                                <th>Disponibles</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in productos_agotados %}
+                            <tr>
+                                <td>{{ item.producto.nombre }}</td>
+                                <td>{{ item.inventario.cantidad }}</td>
+                                <td>{{ item.inventario.stock_reservado_subasta }}</td>
+                                <td>
+                                    {{ item.stock_disponible }}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for(
+                                        'inventario.registrar_movimiento',
+                                        producto_id=item.producto.id
+                                    ) }}"
+                                    class="btn btn-sm btn-outline-success">
+                                        Reponer stock
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">
+                    No hay productos agotados.
+                </p>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- PRODUCTOS CON STOCK BAJO -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-warning">
+            <strong>Productos con stock bajo</strong>
+        </div>
+
+        <div class="card-body">
+
+            {% if productos_stock_bajo %}
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Existencias</th>
+                                <th>Reservadas</th>
+                                <th>Disponibles</th>
+                                <th>Stock mínimo</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in productos_stock_bajo %}
+                            <tr>
+                                <td>{{ item.producto.nombre }}</td>
+                                <td>{{ item.inventario.cantidad }}</td>
+                                <td>{{ item.inventario.stock_reservado_subasta }}</td>
+                                <td>
+                                    {{ item.stock_disponible }}
+                                </td>
+                                <td>{{ item.inventario.stock_minimo }}</td>
+                                <td>
+                                    <a href="{{ url_for(
+                                        'inventario.registrar_movimiento',
+                                        producto_id=item.producto.id
+                                    ) }}"
+                                    class="btn btn-sm btn-outline-success">
+                                        Reponer stock
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">
+                    No hay productos con stock bajo.
+                </p>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

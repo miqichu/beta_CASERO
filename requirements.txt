@@ -1,0 +1,13 @@
+Flask
+Flask-SQLAlchemy
+Flask-Migrate
+Flask-Login
+Flask-WTF
+Flask-Bcrypt
+Flask-Mail
+psycopg[binary]
+python-dotenv
+Pillow
+email-validator
+Flask-SocketIO
+eventlet

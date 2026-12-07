@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva venta - CASERO{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h2>Registrar nueva venta</h2>
+        <p class="text-muted">
+            Selecciona los productos y cantidades que deseas vender.
+        </p>
+    </div>
+
+    {% if productos %}
+
+    <form method="POST"
+          action="{{ url_for('ventas.nueva_venta') }}"
+          id="formVenta">
+
+        <!-- CLIENTE -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <strong>Información del cliente</strong>
+            </div>
+
+            <div class="card-body">
+                <label class="form-label">Nombre del cliente</label>
+
+                <input
+                    type="text"
+                    name="nombre_cliente"
+                    class="form-control"
+                    maxlength="120"
+                    required
+                    placeholder="Nombre del cliente">
+            </div>
+        </div>
+
+        <!-- PRODUCTOS -->
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong>Productos de la venta</strong>
+
+                <button type="button"
+                        class="btn btn-sm btn-outline-success"
+                        id="agregarProducto">
+                    + Agregar producto
+                </button>
+            </div>
+
+            <div class="card-body">
+
+                <div id="listaProductos"></div>
+
+                <hr>
+
+                <div class="text-end">
+                    <h4>
+                        Total:
+                        <span id="totalVenta">Bs 0.00</span>
+                    </h4>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- PAGO -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <strong>Información del pago</strong>
+            </div>
+
+            <div class="card-body">
+
+                <label class="form-label">Método de pago</label>
+
+                <select name="metodo_pago" class="form-select" required>
+                    <option value="efectivo">Efectivo</option>
+                    <option value="transferencia">Transferencia</option>
+                    <option value="tarjeta">Tarjeta</option>
+                    <option value="otro">Otro</option>
+                </select>
+
+            </div>
+        </div>
+
+        <div class="alert alert-info">
+            Al confirmar, el sistema guardará la venta y descontará
+            las unidades correspondientes del inventario.
+        </div>
+
+        <a href="{{ url_for('ventas.listar_ventas') }}"
+           class="btn btn-outline-secondary">
+            Cancelar
+        </a>
+
+        <button type="submit" class="btn btn-success">
+            Confirmar venta
+        </button>
+
+    </form>
+
+    {% else %}
+
+    <div class="alert alert-warning">
+        No tienes productos publicados con stock disponible.
+        Registra productos o repón tu inventario antes de vender.
+    </div>
+
+    <a href="{{ url_for('ventas.listar_ventas') }}"
+       class="btn btn-outline-secondary">
+        Volver
+    </a>
+
+    {% endif %}
+
+</div>
+
+<!-- OPCIONES DE PRODUCTOS -->
+<template id="opcionesProductos">
+    <option value="">Selecciona un producto</option>
+
+    {% for item in productos %}
+        <option
+            value="{{ item.producto.id }}"
+            data-precio="{{ item.producto.precio }}"
+            data-stock="{{ item.stock_disponible }}">
+            {{ item.producto.nombre }}
+            - Bs {{ item.producto.precio }}
+            (Disponibles: {{ item.stock_disponible }})
+        </option>
+    {% endfor %}
+</template>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const lista = document.getElementById("listaProductos");
+
+    if (!lista) {
+        return;
+    }
+
+    const botonAgregar = document.getElementById("agregarProducto");
+    const totalElemento = document.getElementById("totalVenta");
+
+    const opciones = document.getElementById(
+        "opcionesProductos"
+    ).innerHTML;
+
+    function actualizarTotal() {
+
+        let total = 0;
+
+        document.querySelectorAll(".producto-fila").forEach(
+            function (fila) {
+
+                const select = fila.querySelector(".producto-select");
+                const cantidadInput = fila.querySelector(".cantidad");
+
+                const opcion = select.options[select.selectedIndex];
+
+                if (!opcion || !opcion.value) {
+                    return;
+                }
+
+                const precio = Number(opcion.dataset.precio);
+                const cantidad = Number(cantidadInput.value);
+
+                if (
+                    Number.isFinite(precio) &&
+                    Number.isFinite(cantidad) &&
+                    cantidad > 0
+                ) {
+                    total += precio * cantidad;
+                }
+            }
+        );
+
+        totalElemento.textContent = "Bs " + total.toFixed(2);
+    }
+
+    function agregarFila() {
+
+        const fila = document.createElement("div");
+
+        fila.className =
+            "row g-2 align-items-end mb-3 producto-fila";
+
+        fila.innerHTML = `
+            <div class="col-md-6">
+                <label class="form-label">Producto</label>
+
+                <select
+                    name="producto_id"
+                    class="form-select producto-select"
+                    required>
+                    ${opciones}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Cantidad</label>
+
+                <input
+                    type="number"
+                    name="cantidad"
+                    class="form-control cantidad"
+                    min="1"
+                    value="1"
+                    required>
+            </div>
+
+            <div class="col-md-3">
+                <button
+                    type="button"
+                    class="btn btn-outline-danger w-100 eliminar">
+                    Quitar
+                </button>
+            </div>
+        `;
+
+        lista.appendChild(fila);
+
+        const select = fila.querySelector(".producto-select");
+        const cantidad = fila.querySelector(".cantidad");
+
+        select.addEventListener("change", function () {
+
+            const opcion = select.options[select.selectedIndex];
+
+            if (opcion.value) {
+                cantidad.max = opcion.dataset.stock;
+                cantidad.value = 1;
+            } else {
+                cantidad.removeAttribute("max");
+            }
+
+            actualizarTotal();
+        });
+
+        cantidad.addEventListener("input", actualizarTotal);
+
+        fila.querySelector(".eliminar").addEventListener(
+            "click",
+            function () {
+                fila.remove();
+                actualizarTotal();
+            }
+        );
+
+        actualizarTotal();
+    }
+
+    botonAgregar.addEventListener("click", agregarFila);
+
+    agregarFila();
+
+});
+</script>
+{% endblock %}

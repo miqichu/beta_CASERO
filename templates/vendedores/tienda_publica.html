@@ -1,0 +1,186 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ vendedor.nombre_tienda }} - CASERO{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Información de la tienda -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <div class="d-flex align-items-center gap-3">
+
+                {% if vendedor.logo %}
+                    <img
+                        src="{{ url_for('static', filename=vendedor.logo) }}"
+                        alt="Logo de {{ vendedor.nombre_tienda }}"
+                        class="rounded-circle"
+                        style="width: 90px; height: 90px; object-fit: cover;"
+                    >
+                {% else %}
+                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center"
+                         style="width: 90px; height: 90px;">
+                        <span class="text-muted">Tienda</span>
+                    </div>
+                {% endif %}
+
+                <div>
+                    <h1 class="h3 mb-1">{{ vendedor.nombre_tienda }}</h1>
+                    <p class="text-muted mb-0">
+                        {{ vendedor.descripcion or 'Bienvenido a nuestra tienda.' }}
+                    </p>
+                </div>
+
+            </div>
+
+            {% if vendedor.direccion %}
+                <p class="text-muted mt-3 mb-0">
+                    <strong>Dirección:</strong> {{ vendedor.direccion }}
+                </p>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Buscador dentro de la tienda -->
+    <section class="mb-4">
+
+        <form method="GET"
+              action="{{ url_for('vendedores.tienda_publica', slug=vendedor.slug) }}">
+
+            <div class="input-group">
+
+                <input
+                    type="search"
+                    name="q"
+                    class="form-control"
+                    placeholder="Buscar productos en esta tienda..."
+                    value="{{ busqueda }}"
+                >
+
+                <button type="submit" class="btn btn-success">
+                    Buscar
+                </button>
+
+            </div>
+
+        </form>
+
+        {% if busqueda %}
+            <div class="mt-2">
+                <span class="text-muted small">
+                    Resultados para: "{{ busqueda }}"
+                </span>
+
+                <a href="{{ url_for('vendedores.tienda_publica', slug=vendedor.slug) }}"
+                   class="text-success small text-decoration-none ms-2">
+                    Limpiar búsqueda
+                </a>
+            </div>
+        {% endif %}
+
+    </section>
+
+    <!-- Catálogo -->
+    <div class="mb-4">
+        <h2 class="h4">Nuestros productos</h2>
+        <p class="text-muted">
+            Descubre los productos disponibles en esta tienda.
+        </p>
+    </div>
+
+    {% if productos %}
+
+        <div class="row g-4">
+
+            {% for producto in productos %}
+                <div class="col-md-6 col-lg-4 col-xl-3">
+
+                    <div class="card h-100 border-0 shadow-sm">
+
+                        {% if producto.imagen %}
+                            <img
+                                src="{{ url_for('static', filename=producto.imagen) }}"
+                                class="card-img-top"
+                                alt="{{ producto.nombre }}"
+                                style="height: 210px; object-fit: cover;"
+                            >
+                        {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center"
+                                 style="height: 210px;">
+                                <span class="text-muted">Sin imagen</span>
+                            </div>
+                        {% endif %}
+
+                        <div class="card-body d-flex flex-column">
+
+                            <p class="text-muted small mb-1">
+                                {{ producto.categoria.nombre }}
+                            </p>
+
+                            <h5 class="card-title">
+                                {{ producto.nombre }}
+                            </h5>
+
+                            <h5 class="text-success mt-2">
+                                Bs. {{ producto.precio }}
+                            </h5>
+
+                            {% if producto.stock_disponible > 0 %}
+                                <p class="small text-muted">
+                                    Disponible: {{ producto.stock_disponible }}
+                                </p>
+                            {% else %}
+                                <p class="small text-danger">
+                                    Sin unidades disponibles
+                                </p>
+                            {% endif %}
+
+                            <a
+                                href="{{ url_for(
+                                    'productos.detalle_producto',
+                                    slug=vendedor.slug,
+                                    producto_id=producto.id
+                                ) }}"
+                                class="btn btn-outline-success mt-auto"
+                            >
+                                Ver producto
+                            </a>
+
+                        </div>
+                    </div>
+
+                </div>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="alert alert-light border text-center py-5">
+
+            {% if busqueda %}
+                <h5>No encontramos productos con esa búsqueda.</h5>
+                <p class="text-muted mb-3">
+                    Intenta con otro nombre o descripción.
+                </p>
+
+                <a href="{{ url_for('vendedores.tienda_publica', slug=vendedor.slug) }}"
+                   class="btn btn-outline-success">
+                    Mostrar todos los productos
+                </a>
+            {% else %}
+                <h5>Esta tienda todavía no tiene productos publicados.</h5>
+                <p class="text-muted mb-0">
+                    Vuelve más adelante para descubrir sus productos.
+                </p>
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

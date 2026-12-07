@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Panel del vendedor | CASERO{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="mb-4">
+        <h2>Panel del vendedor</h2>
+
+        <p class="text-secondary">
+            Bienvenido a la administración de tu tienda.
+        </p>
+    </div>
+
+    <div class="card shadow-sm p-4 mb-4">
+
+        <h4>{{ vendedor.nombre_tienda }}</h4>
+
+        <p class="text-secondary">
+            {{ vendedor.descripcion or "Todavía no agregaste una descripción." }}
+        </p>
+
+        <p>
+            <strong>Dirección:</strong>
+            {{ vendedor.direccion or "No registrada" }}
+        </p>
+
+        <p>
+            <strong>Enlace de tu tienda:</strong>
+            <a href="{{ url_for('vendedores.tienda_publica', slug=vendedor.slug) }}"
+               target="_blank">
+                {{ url_for('vendedores.tienda_publica', slug=vendedor.slug, _external=True) }}
+            </a>
+        </p>
+
+        <div class="d-flex gap-2 flex-wrap">
+
+            <a href="{{ url_for('vendedores.editar_tienda') }}"
+               class="btn btn-casero">
+                Editar tienda
+            </a>
+
+            <a href="{{ url_for('vendedores.tienda_publica', slug=vendedor.slug) }}"
+               class="btn btn-outline-success">
+                Ver tienda pública
+            </a>
+
+        </div>
+
+    </div>
+
+    <h4 class="mb-3">Administración</h4>
+
+    <div class="row g-3">
+
+        <!-- PRODUCTOS -->
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3 h-100">
+
+                <h5>Mis productos</h5>
+
+                <p class="text-secondary">
+                    Registra y administra los productos de tu tienda.
+                </p>
+
+                <a href="{{ url_for('productos.listar_productos') }}"
+                   class="btn btn-casero mt-auto">
+                    Administrar productos
+                </a>
+
+            </div>
+        </div>
+
+        <!-- INVENTARIO -->
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3 h-100">
+
+                <h5>Inventario</h5>
+
+                <p class="text-secondary">
+                    Consulta las existencias, unidades disponibles
+                    y productos con stock bajo.
+                </p>
+
+                <a href="{{ url_for('inventario.listar_inventario') }}"
+                   class="btn btn-casero mt-auto">
+                    Administrar inventario
+                </a>
+
+            </div>
+        </div>
+
+        <!-- VENTAS -->
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3 h-100">
+
+                <h5>Ventas</h5>
+
+                <p class="text-secondary">
+                    Registra tus ventas manualmente y consulta
+                    el historial de operaciones de tu tienda.
+                </p>
+
+                <a href="{{ url_for('ventas.listar_ventas') }}"
+                   class="btn btn-casero mt-auto">
+                    Administrar ventas
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

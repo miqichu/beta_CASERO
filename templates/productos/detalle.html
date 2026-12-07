@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}{{ producto.nombre }} - CASERO{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="mb-3">
+        <a
+            href="{{ url_for('vendedores.tienda_publica', slug=vendedor.slug) }}"
+            class="text-decoration-none text-success"
+        >
+            ← Volver a {{ vendedor.nombre_tienda }}
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="row g-0">
+
+            <!-- Imagen -->
+            <div class="col-md-6">
+
+                {% if producto.imagen %}
+                    <img
+                        src="{{ url_for('static', filename=producto.imagen) }}"
+                        alt="{{ producto.nombre }}"
+                        class="w-100 h-100 rounded-start"
+                        style="min-height: 350px; max-height: 500px; object-fit: cover;"
+                    >
+                {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center"
+                         style="min-height: 350px;">
+                        <span class="text-muted">Sin imagen disponible</span>
+                    </div>
+                {% endif %}
+
+            </div>
+
+            <!-- Información -->
+            <div class="col-md-6">
+                <div class="card-body p-4 p-lg-5">
+
+                    <p class="text-muted mb-2">
+                        {{ producto.categoria.nombre }}
+                    </p>
+
+                    <h1 class="h2 mb-3">
+                        {{ producto.nombre }}
+                    </h1>
+
+                    <h2 class="text-success mb-4">
+                        Bs. {{ producto.precio }}
+                    </h2>
+
+                    <hr>
+
+                    <h5>Descripción</h5>
+
+                    <p class="text-muted">
+                        {{ producto.descripcion or 'Este producto no tiene una descripción.' }}
+                    </p>
+
+                    <hr>
+
+                    <h5>Disponibilidad</h5>
+
+                    {% if producto.stock_disponible > 0 %}
+                        <p class="text-success">
+                            <strong>Disponible</strong>
+                            — {{ producto.stock_disponible }} unidades
+                        </p>
+                    {% else %}
+                        <p class="text-danger">
+                            <strong>Actualmente sin unidades disponibles.</strong>
+                        </p>
+                    {% endif %}
+
+                    <hr>
+
+                    <h5>Vendido por</h5>
+
+                    <p class="text-muted">
+                        {{ vendedor.nombre_tienda }}
+                    </p>
+
+                    <a
+                        href="{{ url_for('vendedores.tienda_publica', slug=vendedor.slug) }}"
+                        class="btn btn-outline-success mt-2"
+                    >
+                        Ver más productos de esta tienda
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

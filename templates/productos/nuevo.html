@@ -1,0 +1,122 @@
+
+{% extends "base.html" %}
+
+{% block title %}Nuevo producto | CASERO{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <div class="card shadow-sm p-4">
+
+            <h2 class="mb-2">Registrar producto</h2>
+            <p class="text-secondary">
+                Agrega un nuevo producto a tu tienda.
+            </p>
+
+            <form method="POST"
+                  enctype="multipart/form-data">
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre del producto</label>
+                    <input type="text"
+                           name="nombre"
+                           class="form-control"
+                           maxlength="150"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <textarea name="descripcion"
+                              class="form-control"
+                              rows="4"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Categoría</label>
+                    <select name="categoria_id"
+                            class="form-select"
+                            required>
+                        <option value="">Selecciona una categoría</option>
+
+                        {% for categoria in categorias %}
+                            <option value="{{ categoria.id }}">
+                                {{ categoria.nombre }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Precio</label>
+                        <input type="number"
+                               name="precio"
+                               class="form-control"
+                               min="0.01"
+                               step="0.01"
+                               required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Cantidad inicial</label>
+                        <input type="number"
+                               name="cantidad"
+                               class="form-control"
+                               min="0"
+                               step="1"
+                               value="0"
+                               required>
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Stock mínimo</label>
+                    <input type="number"
+                           name="stock_minimo"
+                           class="form-control"
+                           min="0"
+                           step="1"
+                           value="0"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Fotografía del producto</label>
+                    <input type="file"
+                           name="imagen"
+                           class="form-control"
+                           accept=".png,.jpg,.jpeg,.webp">
+                    <small class="text-secondary">
+                        Formatos permitidos: PNG, JPG, JPEG y WEBP. Máximo 5 MB.
+                    </small>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Estado inicial</label>
+                    <select name="estado" class="form-select">
+                        <option value="borrador">Guardar como borrador</option>
+                        <option value="publicado">Publicar producto</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-casero">
+                    Guardar producto
+                </button>
+
+                <a href="{{ url_for('productos.listar_productos') }}"
+                   class="btn btn-outline-secondary">
+                    Cancelar
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Historial de inventario - CASERO{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h2>Historial de movimientos</h2>
+        <p class="text-muted">
+            Registro de entradas, salidas y ajustes de inventario.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+
+            {% if movimientos %}
+
+                <div class="table-responsive">
+                    <table class="table align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Producto</th>
+                                <th>Tipo</th>
+                                <th>Cantidad</th>
+                                <th>Stock anterior</th>
+                                <th>Stock nuevo</th>
+                                <th>Motivo</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for movimiento in movimientos %}
+                                <tr>
+                                    <td>
+                                        {{ movimiento.fecha.strftime('%d/%m/%Y %H:%M') if movimiento.fecha else '-' }}
+                                    </td>
+
+                                    <td>{{ movimiento.producto.nombre }}</td>
+
+                                    <td>
+                                        {% if movimiento.tipo == "entrada" %}
+                                            <span class="badge bg-success">Entrada</span>
+                                        {% elif movimiento.tipo == "salida" %}
+                                            <span class="badge bg-danger">Salida</span>
+                                        {% elif movimiento.tipo == "ajuste" %}
+                                            <span class="badge bg-warning text-dark">Ajuste</span>
+                                        {% elif movimiento.tipo == "reserva" %}
+                                            <span class="badge bg-primary">Reserva</span>
+                                        {% elif movimiento.tipo == "liberacion" %}
+                                            <span class="badge bg-secondary">Liberación</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ movimiento.tipo }}</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>{{ movimiento.cantidad }}</td>
+                                    <td>{{ movimiento.stock_anterior }}</td>
+                                    <td>{{ movimiento.stock_nuevo }}</td>
+                                    <td>{{ movimiento.motivo or '-' }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="alert alert-light border">
+                    Todavía no existen movimientos de inventario.
+                </div>
+
+            {% endif %}
+
+            <a href="{{ url_for('inventario.listar_inventario') }}"
+               class="btn btn-outline-secondary mt-3">
+                Volver al inventario
+            </a>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

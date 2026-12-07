@@ -1,0 +1,153 @@
+
+{% extends "base.html" %}
+
+{% block title %}Inventario - CASERO{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h2>Control de inventario</h2>
+        <p class="text-muted">
+            Consulta las existencias de los productos de tu tienda.
+        </p>
+    </div>
+
+    <a href="{{ url_for('inventario.stock_bajo') }}"
+   class="btn btn-outline-warning">
+    <i class="bi bi-exclamation-triangle"></i>
+    Ver alertas de stock
+</a>
+
+    <!-- Resumen -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Productos registrados</p>
+                    <h3>{{ total_productos }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Unidades en inventario</p>
+                    <h3>{{ unidades_totales }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Productos con stock bajo</p>
+                    <h3 class="text-danger">{{ stock_bajo }}</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Tabla de inventario -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+
+            <h5 class="mb-3">Existencias de productos</h5>
+
+            {% if inventarios %}
+
+                <div class="table-responsive">
+                    <table class="table align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Stock total</th>
+                                <th>Reservado</th>
+                                <th>Disponible</th>
+                                <th>Stock mínimo</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in inventarios %}
+
+                                {% set producto = item.producto %}
+                                {% set inv = item.inventario %}
+
+                                <tr>
+                                    <td>
+                                        <strong>{{ producto.nombre }}</strong>
+                                    </td>
+
+                                    <td>{{ inv.cantidad }}</td>
+
+                                    <td>{{ inv.stock_reservado_subasta }}</td>
+
+                                    <td>
+                                        {{ inv.cantidad - inv.stock_reservado_subasta }}
+                                    </td>
+
+                                    <td>{{ inv.stock_minimo }}</td>
+
+                                    <td>
+                                        {% if inv.cantidad <= inv.stock_minimo %}
+                                            <span class="badge bg-danger">
+                                                Stock bajo
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-success">
+                                                Normal
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <a
+                                            href="{{ url_for('inventario.registrar_movimiento', producto_id=producto.id) }}"
+                                            class="btn btn-outline-success btn-sm"
+                                        >
+                                            Gestionar stock
+                                        </a>
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="alert alert-light border mb-0">
+                    Todavía no tienes productos con inventario registrado.
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Botones inferiores -->
+    <div class="mt-4 d-flex gap-2 flex-wrap">
+
+        <a href="{{ url_for('inventario.historial_movimientos') }}"
+           class="btn btn-outline-success">
+            Ver historial de movimientos
+        </a>
+
+        <a href="{{ url_for('vendedores.panel') }}"
+           class="btn btn-outline-secondary">
+            Volver al panel
+        </a>
+
+    </div>
+
+</div>
+{% endblock %}
