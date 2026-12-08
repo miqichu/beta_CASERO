@@ -1,0 +1,204 @@
+
+{% extends "base.html" %}
+
+{% block title %}Conversación - CASERO{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- Volver al producto -->
+    <div class="mb-3">
+        <a href="{{ url_for(
+            'productos.detalle_producto',
+            slug=producto.vendedor.slug,
+            producto_id=producto.id
+        ) }}"
+           class="text-success text-decoration-none">
+            ← Volver al producto
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <!-- Encabezado -->
+        <div class="card-header bg-success text-white p-3">
+
+            <h4 class="mb-1">
+                Conversación
+            </h4>
+
+            <p class="mb-0 small">
+                {{ producto.vendedor.nombre_tienda }}
+            </p>
+
+        </div>
+
+        <!-- Producto relacionado -->
+        <div class="card-body border-bottom">
+
+            <div class="d-flex align-items-center gap-3">
+
+                {% if producto.imagen %}
+                    <img
+                        src="{{ url_for('static', filename=producto.imagen) }}"
+                        alt="{{ producto.nombre }}"
+                        style="width: 75px; height: 75px; object-fit: cover;"
+                        class="rounded"
+                    >
+                {% endif %}
+
+                <div>
+                    <h5 class="mb-1">
+                        {{ producto.nombre }}
+                    </h5>
+
+                    <p class="text-success fw-bold mb-0">
+                        Bs. {{ producto.precio }}
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Área de mensajes -->
+        <div class="card-body p-3"
+             style="min-height: 300px; max-height: 500px; overflow-y: auto;">
+
+            {% if mensajes %}
+
+                {% for mensaje in mensajes %}
+
+                    {% if mensaje.remitente_id == current_user.id %}
+
+                        <!-- Mensaje enviado por el usuario actual -->
+                        <div class="d-flex justify-content-end mb-3">
+
+                            <div class="bg-success text-white p-3 rounded"
+                                 style="max-width: 80%;">
+
+                                <strong>
+                                    Tú
+                                </strong>
+
+                                <p class="mb-1"
+                                   style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ mensaje.contenido }}</p>
+
+                                <small class="text-white-50">
+                                    {{ mensaje.fecha_envio.strftime('%d/%m/%Y %H:%M') }}
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    {% else %}
+
+                        <!-- Mensaje recibido -->
+                        <div class="d-flex justify-content-start mb-3">
+
+                            <div class="bg-light p-3 rounded"
+                                 style="max-width: 80%;">
+
+                                <strong>
+                                    {{ mensaje.remitente.nombre }}
+                                </strong>
+
+                                <p class="mb-1"
+                                   style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ mensaje.contenido }}</p>
+
+                                <small class="text-muted">
+                                    {{ mensaje.fecha_envio.strftime('%d/%m/%Y %H:%M') }}
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="text-center py-5">
+
+                    <h5>¡Comienza la conversación!</h5>
+
+                    <p class="text-muted mb-0">
+                        Todavía no hay mensajes.
+                        Escribe el primero para contactar.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Formulario de envío -->
+        <div class="card-footer bg-white p-3">
+
+            {% if conversacion.estado == "abierta" %}
+
+                <form method="POST"
+                      action="{{ url_for(
+                          'mensajeria.enviar_mensaje',
+                          conversacion_id=conversacion.id
+                      ) }}">
+
+                    <div class="mb-2">
+
+                        <label for="contenido" class="form-label fw-semibold">
+                            Escribe tu mensaje
+                        </label>
+
+                        <textarea
+                            id="contenido"
+                            name="contenido"
+                            class="form-control"
+                            rows="3"
+                            maxlength="2000"
+                            placeholder="Escribe aquí tu mensaje..."
+                            required
+                        ></textarea>
+
+                        <div class="text-end">
+                            <small class="text-muted">
+                                Máximo 2000 caracteres
+                            </small>
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+
+                        <button type="submit"
+                                class="btn btn-success">
+
+                            <i class="bi bi-send"></i>
+                            Enviar mensaje
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            {% else %}
+
+                <div class="alert alert-warning mb-0">
+                    Esta conversación está cerrada.
+                    Ya no es posible enviar mensajes.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

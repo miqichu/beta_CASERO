@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Panel del vendedor | CASERO{% endblock %}
@@ -106,6 +107,28 @@
                 <a href="{{ url_for('ventas.listar_ventas') }}"
                    class="btn btn-casero mt-auto">
                     Administrar ventas
+                </a>
+
+            </div>
+        </div>
+
+        <!-- MENSAJES -->
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3 h-100">
+
+                <h5>
+                    <i class="bi bi-chat-dots text-success"></i>
+                    Mensajes recibidos
+                </h5>
+
+                <p class="text-secondary">
+                    Consulta las conversaciones de tus clientes
+                    y responde sus preguntas sobre tus productos.
+                </p>
+
+                <a href="{{ url_for('mensajeria.listar_conversaciones') }}"
+                   class="btn btn-casero mt-auto">
+                    Ver mensajes
                 </a>
 
             </div>

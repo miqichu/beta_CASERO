@@ -90,6 +90,31 @@
                         Ver más productos de esta tienda
                     </a>
 
+                    {% if current_user.is_authenticated and current_user.rol == "cliente" %}
+
+    <form method="POST"
+          action="{{ url_for(
+              'mensajeria.iniciar_conversacion',
+              producto_id=producto.id
+          ) }}"
+          class="mt-3">
+
+        <button type="submit" class="btn btn-success w-100">
+            <i class="bi bi-chat-dots"></i>
+            Contactar al vendedor
+        </button>
+
+    </form>
+
+{% elif not current_user.is_authenticated %}
+
+    <a href="{{ url_for('auth.login') }}"
+       class="btn btn-success w-100 mt-3">
+        Inicia sesión para contactar al vendedor
+    </a>
+
+{% endif %}
+
                 </div>
             </div>
 

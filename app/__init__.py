@@ -4,13 +4,19 @@ from flask import Flask, render_template, request
 from app.config import Config
 from app.extensions import db, migrate, login_manager, bcrypt
 
-from app.models import Usuario, Vendedor, Producto, Categoria
+from app.models import (
+    Usuario,
+    Vendedor,
+    Producto,
+    Categoria
+)
 
 from app.auth import bp_auth
 from app.vendedores import bp_vendedores
 from app.productos import bp_productos
 from app.inventario import bp_inventario
 from app.ventas import bp_ventas
+from app.mensajeria import bp_mensajeria
 
 
 def create_app():
@@ -53,6 +59,7 @@ def create_app():
     app.register_blueprint(bp_productos)
     app.register_blueprint(bp_inventario)
     app.register_blueprint(bp_ventas)
+    app.register_blueprint(bp_mensajeria)
 
     # Página principal del comprador
     @app.route("/")
